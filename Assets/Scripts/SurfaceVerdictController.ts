@@ -233,20 +233,30 @@ export class SurfaceVerdictController extends BaseScriptComponent {
 
     const labelObj = global.scene.createSceneObject("VerdictBadge");
     labelObj.setParent(ringObj);
-    labelObj.getTransform().setLocalPosition(new vec3(0, 10.5, 0));
+    labelObj.getTransform().setLocalPosition(new vec3(0, 12.0, 0));
     const labelText = labelObj.createComponent("Component.Text") as Text;
     labelText.text = exposure.badgeText;
-    labelText.size = 95;
+    labelText.size = 126;
     labelText.horizontalAlignment = HorizontalAlignment.Center;
     labelText.verticalAlignment = VerticalAlignment.Center;
     labelText.horizontalOverflow = HorizontalOverflow.Overflow;
     labelText.verticalOverflow = VerticalOverflow.Overflow;
     labelText.textFill.color = new vec4(
-      Math.min(1.0, rc.r * 0.4 + 0.6),
-      Math.min(1.0, rc.g * 0.4 + 0.6),
-      Math.min(1.0, rc.b * 0.4 + 0.6),
+      Math.min(1.0, rc.r * 0.25 + 0.75),
+      Math.min(1.0, rc.g * 0.25 + 0.75),
+      Math.min(1.0, rc.b * 0.25 + 0.75),
       1.0
     );
+    labelText.outlineSettings.enabled = true;
+    labelText.outlineSettings.size = 0.10;
+    labelText.outlineSettings.fill.color = new vec4(0.06, 0.04, 0.02, 0.92);
+    labelText.backgroundSettings.enabled = true;
+    labelText.backgroundSettings.cornerRadius = 0.30;
+    labelText.backgroundSettings.fill.color = new vec4(0.11, 0.08, 0.05, 0.72);
+    labelText.backgroundSettings.margins.left = 0.32;
+    labelText.backgroundSettings.margins.right = 0.32;
+    labelText.backgroundSettings.margins.top = 0.14;
+    labelText.backgroundSettings.margins.bottom = 0.14;
 
     this.activeRings.push({
       obj: ringObj,
@@ -314,6 +324,20 @@ export class SurfaceVerdictController extends BaseScriptComponent {
         ring.ringMat.mainPass.baseColor = new vec4(rc.r, rc.g, rc.b, ring.fadeAlpha);
         const col = ring.labelText.textFill.color;
         ring.labelText.textFill.color = new vec4(col.r, col.g, col.b, ring.fadeAlpha);
+        const bgCol = ring.labelText.backgroundSettings.fill.color;
+        ring.labelText.backgroundSettings.fill.color = new vec4(
+          bgCol.r,
+          bgCol.g,
+          bgCol.b,
+          ring.fadeAlpha * 0.72
+        );
+        const outCol = ring.labelText.outlineSettings.fill.color;
+        ring.labelText.outlineSettings.fill.color = new vec4(
+          outCol.r,
+          outCol.g,
+          outCol.b,
+          ring.fadeAlpha * 0.92
+        );
       }
     }
   }

@@ -214,7 +214,7 @@ export class WindowAnchorController extends BaseScriptComponent {
     this.sillCompassMat.mainPass.baseColor = new vec4(0.95, 0.89, 0.74, 0.72);
 
     this.seasonMat = this.frameMaterial.clone();
-    this.seasonMat.mainPass.baseColor = new vec4(1.0, 0.84, 0.52, 0.92);
+    this.seasonMat.mainPass.baseColor = new vec4(0.14, 0.10, 0.05, 0.78);
 
     this.buildWindowAnchor();
     this.buildCalibratedRoomDesk();
@@ -245,13 +245,30 @@ export class WindowAnchorController extends BaseScriptComponent {
     return obj;
   }
 
+  private applyReadableBadgeStyle(txt: Text, bgAlpha: number, outlineSize: number): void {
+    txt.outlineSettings.enabled = true;
+    txt.outlineSettings.size = outlineSize;
+    txt.outlineSettings.fill.color = new vec4(0.07, 0.05, 0.03, 0.92);
+    if (bgAlpha > 0.01) {
+      txt.backgroundSettings.enabled = true;
+      txt.backgroundSettings.cornerRadius = 0.30;
+      txt.backgroundSettings.fill.color = new vec4(0.10, 0.07, 0.04, bgAlpha);
+      txt.backgroundSettings.margins.left = 0.25;
+      txt.backgroundSettings.margins.right = 0.25;
+      txt.backgroundSettings.margins.top = 0.10;
+      txt.backgroundSettings.margins.bottom = 0.10;
+    }
+  }
+
   private createWorldLabel(
     parent: SceneObject,
     name: string,
     pos: vec3,
     content: string,
     size: number,
-    color: vec4
+    color: vec4,
+    bgAlpha: number = 0.0,
+    outlineSize: number = 0.10
   ): Text {
     const obj = global.scene.createSceneObject(name);
     obj.setParent(parent);
@@ -264,6 +281,7 @@ export class WindowAnchorController extends BaseScriptComponent {
     txt.horizontalOverflow = HorizontalOverflow.Overflow;
     txt.verticalOverflow = VerticalOverflow.Overflow;
     txt.textFill.color = color;
+    this.applyReadableBadgeStyle(txt, bgAlpha, outlineSize);
     return txt;
   }
 
@@ -339,7 +357,9 @@ export class WindowAnchorController extends BaseScriptComponent {
         def.p,
         def.f,
         155,
-        new vec4(1.0, 0.96, 0.88, 0.82)
+        new vec4(1.0, 0.96, 0.88, 0.92),
+        0.58,
+        0.12
       );
     }
 
@@ -387,10 +407,12 @@ export class WindowAnchorController extends BaseScriptComponent {
     this.timeLabel = this.createWorldLabel(
       this.arcScrubObj,
       "SolarArcTimeLabel",
-      new vec3(0, this.arcRadiusCm + 12.0, 2.0),
+      new vec3(0, this.arcRadiusCm - 11.0, 2.0),
       formatClockTime(this.displayHour),
-      135,
-      new vec4(1.0, 0.97, 0.88, 1.0)
+      155,
+      new vec4(1.0, 0.98, 0.90, 1.0),
+      0.60,
+      0.11
     );
 
     // Clean Summer / Winter toggle hugging the left shoulder of the top arc
@@ -404,14 +426,20 @@ export class WindowAnchorController extends BaseScriptComponent {
     seasonCol.shape = seasonShape;
     seasonCol.fitVisual = false;
 
-    this.createVisualBox(this.seasonObj, "SeasonPill", new vec3(0, 0, -1.2), 32, 11, 1.2, this.seasonMat!);
+    this.createVisualBox(this.seasonObj, "SeasonPill", new vec3(0, 0, -1.2), 34, 12.5, 1.2, this.seasonMat!);
+    const pillBorderMat = this.frameMaterial.clone();
+    pillBorderMat.mainPass.baseColor = new vec4(1.0, 0.84, 0.48, 0.88);
+    this.createVisualBox(this.seasonObj, "SeasonPillTop", new vec3(0, 6.25, -0.8), 34.4, 0.6, 1.3, pillBorderMat);
+    this.createVisualBox(this.seasonObj, "SeasonPillBottom", new vec3(0, -6.25, -0.8), 34.4, 0.6, 1.3, pillBorderMat);
     this.seasonLabel = this.createWorldLabel(
       this.seasonObj,
       "SeasonPillLabel",
-      new vec3(0, 0, 0.8),
+      new vec3(0, 0, 0.9),
       "Summer",
-      125,
-      new vec4(1.0, 0.98, 0.90, 1.0)
+      140,
+      new vec4(1.0, 0.90, 0.60, 1.0),
+      0.0,
+      0.13
     );
 
     this.seasonInteractable = this.seasonObj.createComponent(Interactable.getTypeName()) as Interactable;
@@ -527,12 +555,14 @@ export class WindowAnchorController extends BaseScriptComponent {
       if (!lbl) continue;
       if (f === this.facing) {
         lbl.text = `[${f}]`;
-        lbl.textFill.color = new vec4(1.0, 0.86, 0.44, 1.0);
-        lbl.size = 185;
+        lbl.textFill.color = new vec4(1.0, 0.86, 0.36, 1.0);
+        lbl.size = 205;
+        lbl.backgroundSettings.fill.color = new vec4(0.16, 0.11, 0.05, 0.78);
       } else {
         lbl.text = f;
-        lbl.textFill.color = new vec4(0.95, 0.94, 0.90, 0.72);
-        lbl.size = 145;
+        lbl.textFill.color = new vec4(0.98, 0.96, 0.90, 0.90);
+        lbl.size = 155;
+        lbl.backgroundSettings.fill.color = new vec4(0.10, 0.08, 0.05, 0.56);
       }
     }
   }
@@ -540,12 +570,16 @@ export class WindowAnchorController extends BaseScriptComponent {
   private refreshSeasonVisuals(): void {
     if (this.seasonLabel) {
       this.seasonLabel.text = this.season === "summer" ? "Summer" : "Winter";
+      this.seasonLabel.textFill.color =
+        this.season === "summer"
+          ? new vec4(1.0, 0.90, 0.58, 1.0)
+          : new vec4(0.84, 0.94, 1.0, 1.0);
     }
     if (this.seasonMat) {
       this.seasonMat.mainPass.baseColor =
         this.season === "summer"
-          ? new vec4(1.0, 0.80, 0.42, 0.85)
-          : new vec4(0.66, 0.84, 1.0, 0.85);
+          ? new vec4(0.14, 0.10, 0.05, 0.78)
+          : new vec4(0.06, 0.11, 0.18, 0.78);
     }
   }
 

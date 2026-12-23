@@ -198,11 +198,16 @@ export class LightShaftRenderer extends BaseScriptComponent {
       }
 
       const c = solar.color;
-      const shaftAlpha = clamp(solar.directIntensity * 0.92, 0, 0.95);
+      const shaftAlpha = clamp(solar.directIntensity * 1.0, 0, 1.0);
       const patchAlpha = clamp(solar.directIntensity * 1.0, 0, 1.0);
-      const deskAlpha = clamp(solar.directIntensity * 0.95, 0, 1.0);
+      const deskAlpha = clamp(solar.directIntensity * 1.0, 0, 1.0);
 
-      this.shaftMatInstance.mainPass.baseColor = new vec4(c.r, c.g, c.b, shaftAlpha);
+      this.shaftMatInstance.mainPass.baseColor = new vec4(
+        Math.min(1.0, c.r * 1.05),
+        Math.min(1.0, c.g * 0.98),
+        Math.min(1.0, c.b * 0.90),
+        shaftAlpha
+      );
       this.floorPatchMatInstance.mainPass.baseColor = new vec4(c.r, c.g, c.b, patchAlpha);
       this.deskPatchMatInstance.mainPass.baseColor = new vec4(c.r, c.g, c.b, deskAlpha);
     }
