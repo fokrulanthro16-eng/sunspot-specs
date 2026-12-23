@@ -32,7 +32,7 @@ export const FLOOR_WORLD_CM = -145.0;
 export const DESK_Y_M = 0.75;
 export const DESK_HALF_WIDTH_M = 0.78;
 export const DESK_MIN_Z_M = -3.05;
-export const DESK_MAX_Z_M = -1.75;
+export const DESK_MAX_Z_M = -1.95;
 
 export function roomMToWorldCm(p: Vec3Like): vec3 {
   return new vec3(
@@ -382,10 +382,10 @@ export class WindowAnchorController extends BaseScriptComponent {
 
     const scrubHitObj = global.scene.createSceneObject("ArcScrubHitbox");
     scrubHitObj.setParent(this.arcScrubObj);
-    scrubHitObj.getTransform().setLocalPosition(new vec3(0, 48, 0));
+    scrubHitObj.getTransform().setLocalPosition(new vec3(0, 26, 0));
     const scrubCol = scrubHitObj.createComponent("Physics.ColliderComponent") as ColliderComponent;
     const scrubShape = Shape.createBoxShape();
-    scrubShape.size = new vec3(124, 30, 18);
+    scrubShape.size = new vec3(88, 22, 10);
     scrubCol.shape = scrubShape;
     scrubCol.fitVisual = false;
 
@@ -418,7 +418,7 @@ export class WindowAnchorController extends BaseScriptComponent {
     // Minimal Summer / Winter hairline toggle on top-left corner (additive-safe, no dark box)
     this.seasonObj = global.scene.createSceneObject("SolsticeSeasonToggle");
     this.seasonObj.setParent(this.windowRoot);
-    this.seasonObj.getTransform().setLocalPosition(new vec3(-wCm * 0.5 + 22.0, hCm * 0.5 - 12.0, 4.0));
+    this.seasonObj.getTransform().setLocalPosition(new vec3(-wCm * 0.5 + 22.0, hCm * 0.5 - 12.0, 6.0));
 
     const seasonCol = this.seasonObj.createComponent("Physics.ColliderComponent") as ColliderComponent;
     const seasonShape = Shape.createBoxShape();
@@ -444,7 +444,7 @@ export class WindowAnchorController extends BaseScriptComponent {
     // Minimal [Play] / [Pause] hands-free auto-sweep toggle on top-right beside the Solar Arc
     this.sweepObj = global.scene.createSceneObject("AutoSweepToggle");
     this.sweepObj.setParent(this.windowRoot);
-    this.sweepObj.getTransform().setLocalPosition(new vec3(wCm * 0.5 - 22.0, hCm * 0.5 - 12.0, 4.0));
+    this.sweepObj.getTransform().setLocalPosition(new vec3(wCm * 0.5 - 22.0, hCm * 0.5 - 12.0, 6.0));
 
     const sweepCol = this.sweepObj.createComponent("Physics.ColliderComponent") as ColliderComponent;
     const sweepShape = Shape.createBoxShape();
