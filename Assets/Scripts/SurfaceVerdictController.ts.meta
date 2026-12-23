@@ -1,0 +1,53 @@
+- !<AssetImportMetadata/8c678904-e492-4863-877c-fa011e0dc971>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 55daf6b8-8e50-4312-b94c-1ee68c9aedc0
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 55daf6b8-8e50-4312-b94c-1ee68c9aedc0
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 4c6e64ce-fb67-403f-8502-20e04fde9229
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/4c6e64ce-fb67-403f-8502-20e04fde9229>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: d3126b6d-9d7b-44b1-a2d5-8faa33846bcc
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    audioController: false
+    ringMaterial: false
+    windowAnchor: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - windowAnchor: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      audioController: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
+      ringMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input AssignableType_1 windowAnchor
+    - // @input AssignableType_2 audioController
+    - // @input Asset.Material ringMaterial

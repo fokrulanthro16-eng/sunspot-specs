@@ -1,0 +1,53 @@
+- !<AssetImportMetadata/50c1c615-ae5c-4a3c-8070-1e125092236d>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 8671ba96-ca6c-4c1c-a911-4baefe72f160
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 8671ba96-ca6c-4c1c-a911-4baefe72f160
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 90fcc8e0-f54a-4a39-8916-71256f22905c
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/90fcc8e0-f54a-4a39-8916-71256f22905c>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 88a8a3ff-6a80-4dcc-a126-f013cd5b2379
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    patchMaterial: false
+    sceneSunLight: false
+    shaftMaterial: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - shaftMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      patchMaterial: !<reference.Material> 00000000-0000-0000-0000-000000000000
+      sceneSunLight: !<reference.LightSource> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input Asset.Material shaftMaterial
+    - // @input Asset.Material patchMaterial
+    - // @input Component.LightSource sceneSunLight

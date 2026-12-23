@@ -1,0 +1,56 @@
+- !<AssetImportMetadata/ea51b806-30ca-4d7f-9280-605f76f14678>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 212c5598-3577-495e-bb40-7baec3bc28f6
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 212c5598-3577-495e-bb40-7baec3bc28f6
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> a9715b95-2c86-4291-8cb9-f7a8e1fc8d05
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/a9715b95-2c86-4291-8cb9-f7a8e1fc8d05>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: ead56df9-1085-42c4-9968-83e13bc0191f
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    audioController: false
+    initialHour: false
+    lightRenderer: false
+    windowAnchor: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - windowAnchor: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      lightRenderer: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
+      audioController: !<MappingBased.AssignableType_3> 00000000-0000-0000-0000-000000000000
+      initialHour: 15.500000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input AssignableType_1 windowAnchor
+    - // @input AssignableType_2 lightRenderer
+    - // @input AssignableType_3 audioController
+    - // @input float initialHour = 15.5

@@ -1,0 +1,59 @@
+- !<AssetImportMetadata/d6c6e6cc-1dbf-44a7-8cfb-7c091fd0973f>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> b06bf944-9b92-4f14-a1fb-5ae10709ca97
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> b06bf944-9b92-4f14-a1fb-5ae10709ca97
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> 7010adde-3187-41d9-9c4b-2487908edcd7
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/7010adde-3187-41d9-9c4b-2487908edcd7>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 0a8dd2ed-7083-41cc-b45d-e325231827bc
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    audioController: false
+    lightRenderer: false
+    surfaceVerdict: false
+    timeScrub: false
+    windowAnchor: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - windowAnchor: !<MappingBased.AssignableType_1> 00000000-0000-0000-0000-000000000000
+      lightRenderer: !<MappingBased.AssignableType_2> 00000000-0000-0000-0000-000000000000
+      timeScrub: !<MappingBased.AssignableType_3> 00000000-0000-0000-0000-000000000000
+      surfaceVerdict: !<MappingBased.AssignableType_4> 00000000-0000-0000-0000-000000000000
+      audioController: !<MappingBased.AssignableType_5> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input AssignableType_1 windowAnchor
+    - // @input AssignableType_2 lightRenderer
+    - // @input AssignableType_3 timeScrub
+    - // @input AssignableType_4 surfaceVerdict
+    - // @input AssignableType_5 audioController

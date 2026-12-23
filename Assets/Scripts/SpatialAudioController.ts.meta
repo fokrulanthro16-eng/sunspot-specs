@@ -1,0 +1,50 @@
+- !<AssetImportMetadata/15449ae6-32c8-4950-a8a1-5718fadb56a3>
+  ImportedAssetIds:
+    TypeScriptAsset: !<reference> 354b6601-0aa7-40c2-8fd6-d2b64b3c26eb
+  ImporterName: TypeScriptAssetImporter
+  PrimaryAsset: !<reference> 354b6601-0aa7-40c2-8fd6-d2b64b3c26eb
+  PackageType: NotAPackage
+  LegacyPackagePolicy: ~
+  ExtraData:
+    {}
+  AssetDataMap:
+    TypeScriptAsset: !<own> fa9a8cb9-e4a3-4266-b967-db323ecb5894
+  DependentFiles:
+    []
+  ImporterSettings: !<AssetImporterSettings>
+    {}
+  CompressionSettings: !<own> 00000000-0000-0000-0000-000000000000
+- !<TypeScriptAssetData/fa9a8cb9-e4a3-4266-b967-db323ecb5894>
+  SvgIcon: ""
+  SetupScript:
+    code: ""
+  Description: ""
+  VersionMajor: 0
+  VersionMinor: 0
+  VersionPatch: 0
+  VersionPrerelease: ""
+  UpdateOrder: 0
+  RunInEditor: false
+  ComponentUid: 2557aa81-8d7b-45f6-bc71-e2b8fe5eebb9
+  ExportUid: 00000000-0000-0000-0000-000000000000
+  PackagePolicy: CanBeUnpacked
+  ScriptInputsHidden:
+    goldenHourClip: false
+    tapRingClip: false
+  ScriptTypesHidden:
+    {}
+  ReadMe: !<reference> 00000000-0000-0000-0000-000000000000
+  DeclarationFile: !<reference> 00000000-0000-0000-0000-000000000000
+  Tags:
+    []
+  Attachments:
+    []
+  DefaultScriptInputs:
+    - goldenHourClip: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+      tapRingClip: !<reference.AudioTrackAsset> 00000000-0000-0000-0000-000000000000
+  ScriptTypes:
+    -
+      {}
+  InputLines:
+    - // @input Asset.AudioTrackAsset goldenHourClip
+    - // @input Asset.AudioTrackAsset tapRingClip
