@@ -28,8 +28,14 @@ Workspaces/**
 node_modules/
 .clad/
 .virtual-scene.json
+.virtual-scene.runtime.json
 .agents/
+.claude/
+.codex/
+.cursor/
 agent/
+skills-lock.json
+
 
 
 # BEGIN Lens Studio managed Agents-Docs block
