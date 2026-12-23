@@ -179,23 +179,28 @@ export class WindowAnchorController extends BaseScriptComponent {
   private arcScrubObj!: SceneObject;
   private compassObj!: SceneObject;
   private seasonObj!: SceneObject;
+  private sweepObj!: SceneObject;
 
   private arcScrubInteractable: Interactable | null = null;
   private compassInteractable: Interactable | null = null;
   private seasonInteractable: Interactable | null = null;
+  private sweepInteractable: Interactable | null = null;
 
   private timeLabel: Text | null = null;
   private seasonLabel: Text | null = null;
+  private sweepLabel: Text | null = null;
   private compassLabels: Partial<Record<CompassFacing, Text>> = {};
   private sunOrbMat: Material | null = null;
   private frameGlowMat: Material | null = null;
   private arcGlowMat: Material | null = null;
   private sillCompassMat: Material | null = null;
-  private seasonMat: Material | null = null;
+  private seasonRailMat: Material | null = null;
+  private sweepRailMat: Material | null = null;
 
   private displayHour = 15.5;
   private lastGeometrySignature = "";
   private listeners: Array<() => void> = [];
+  private sweepToggleListeners: Array<() => void> = [];
 
   private readonly arcRadiusCm = 46.0;
   private readonly arcCenterLocalY = 12.0;
@@ -213,13 +218,17 @@ export class WindowAnchorController extends BaseScriptComponent {
     this.sillCompassMat = this.frameMaterial.clone();
     this.sillCompassMat.mainPass.baseColor = new vec4(0.95, 0.89, 0.74, 0.72);
 
-    this.seasonMat = this.frameMaterial.clone();
-    this.seasonMat.mainPass.baseColor = new vec4(0.14, 0.10, 0.05, 0.78);
+    this.seasonRailMat = this.frameMaterial.clone();
+    this.seasonRailMat.mainPass.baseColor = new vec4(1.0, 0.86, 0.48, 0.85);
+
+    this.sweepRailMat = this.frameMaterial.clone();
+    this.sweepRailMat.mainPass.baseColor = new vec4(1.0, 0.94, 0.78, 0.65);
 
     this.buildWindowAnchor();
     this.buildCalibratedRoomDesk();
     this.refreshCompassVisuals();
     this.refreshSeasonVisuals();
+    this.updateAutoSweepVisual(false);
     this.updateSunMarker(this.displayHour, { r: 1.0, g: 0.78, b: 0.46 });
 
     this.createEvent("OnStartEvent").bind(() => {
@@ -245,19 +254,16 @@ export class WindowAnchorController extends BaseScriptComponent {
     return obj;
   }
 
-  private applyReadableBadgeStyle(txt: Text, bgAlpha: number, outlineSize: number): void {
+  private applyAdditiveSafeTextStyle(txt: Text): void {
+    // Additive optical displays treat black/dark backgrounds as transparent,
+    // so keep zero dark box backing and rely on luminous letters plus a faint shadow edge.
+    txt.backgroundSettings.enabled = false;
     txt.outlineSettings.enabled = true;
-    txt.outlineSettings.size = outlineSize;
-    txt.outlineSettings.fill.color = new vec4(0.07, 0.05, 0.03, 0.92);
-    if (bgAlpha > 0.01) {
-      txt.backgroundSettings.enabled = true;
-      txt.backgroundSettings.cornerRadius = 0.30;
-      txt.backgroundSettings.fill.color = new vec4(0.10, 0.07, 0.04, bgAlpha);
-      txt.backgroundSettings.margins.left = 0.25;
-      txt.backgroundSettings.margins.right = 0.25;
-      txt.backgroundSettings.margins.top = 0.10;
-      txt.backgroundSettings.margins.bottom = 0.10;
-    }
+    txt.outlineSettings.size = 0.05;
+    txt.outlineSettings.fill.color = new vec4(1.0, 0.93, 0.76, 0.30);
+    txt.dropshadowSettings.enabled = true;
+    txt.dropshadowSettings.offset = new vec2(0.035, -0.035);
+    txt.dropshadowSettings.fill.color = new vec4(0.16, 0.10, 0.05, 0.42);
   }
 
   private createWorldLabel(
@@ -266,9 +272,7 @@ export class WindowAnchorController extends BaseScriptComponent {
     pos: vec3,
     content: string,
     size: number,
-    color: vec4,
-    bgAlpha: number = 0.0,
-    outlineSize: number = 0.10
+    color: vec4
   ): Text {
     const obj = global.scene.createSceneObject(name);
     obj.setParent(parent);
@@ -281,7 +285,7 @@ export class WindowAnchorController extends BaseScriptComponent {
     txt.horizontalOverflow = HorizontalOverflow.Overflow;
     txt.verticalOverflow = VerticalOverflow.Overflow;
     txt.textFill.color = color;
-    this.applyReadableBadgeStyle(txt, bgAlpha, outlineSize);
+    this.applyAdditiveSafeTextStyle(txt);
     return txt;
   }
 
@@ -356,10 +360,8 @@ export class WindowAnchorController extends BaseScriptComponent {
         `Compass_${def.f}`,
         def.p,
         def.f,
-        155,
-        new vec4(1.0, 0.96, 0.88, 0.92),
-        0.58,
-        0.12
+        158,
+        new vec4(1.0, 0.97, 0.90, 0.92)
       );
     }
 
@@ -403,19 +405,17 @@ export class WindowAnchorController extends BaseScriptComponent {
       this.sunOrbMat!
     );
 
-    // Compact single clock label hugging the top arc
+    // Compact single clock label hugging the top arc (no dark backing box)
     this.timeLabel = this.createWorldLabel(
       this.arcScrubObj,
       "SolarArcTimeLabel",
       new vec3(0, this.arcRadiusCm - 11.0, 2.0),
       formatClockTime(this.displayHour),
-      155,
-      new vec4(1.0, 0.98, 0.90, 1.0),
-      0.60,
-      0.11
+      162,
+      new vec4(1.0, 0.98, 0.92, 1.0)
     );
 
-    // Clean Summer / Winter toggle hugging the left shoulder of the top arc
+    // Minimal Summer / Winter hairline toggle on top-left corner (additive-safe, no dark box)
     this.seasonObj = global.scene.createSceneObject("SolsticeSeasonToggle");
     this.seasonObj.setParent(this.windowRoot);
     this.seasonObj.getTransform().setLocalPosition(new vec3(-wCm * 0.5 + 22.0, hCm * 0.5 - 12.0, 4.0));
@@ -426,25 +426,46 @@ export class WindowAnchorController extends BaseScriptComponent {
     seasonCol.shape = seasonShape;
     seasonCol.fitVisual = false;
 
-    this.createVisualBox(this.seasonObj, "SeasonPill", new vec3(0, 0, -1.2), 34, 12.5, 1.2, this.seasonMat!);
-    const pillBorderMat = this.frameMaterial.clone();
-    pillBorderMat.mainPass.baseColor = new vec4(1.0, 0.84, 0.48, 0.88);
-    this.createVisualBox(this.seasonObj, "SeasonPillTop", new vec3(0, 6.25, -0.8), 34.4, 0.6, 1.3, pillBorderMat);
-    this.createVisualBox(this.seasonObj, "SeasonPillBottom", new vec3(0, -6.25, -0.8), 34.4, 0.6, 1.3, pillBorderMat);
+    this.createVisualBox(this.seasonObj, "SeasonRailTop", new vec3(0, 6.2, -0.6), 30.0, 0.55, 1.0, this.seasonRailMat!);
+    this.createVisualBox(this.seasonObj, "SeasonRailBottom", new vec3(0, -6.2, -0.6), 30.0, 0.55, 1.0, this.seasonRailMat!);
     this.seasonLabel = this.createWorldLabel(
       this.seasonObj,
       "SeasonPillLabel",
-      new vec3(0, 0, 0.9),
+      new vec3(0, 0, 0.8),
       "Summer",
-      140,
-      new vec4(1.0, 0.90, 0.60, 1.0),
-      0.0,
-      0.13
+      148,
+      new vec4(1.0, 0.92, 0.62, 1.0)
     );
 
     this.seasonInteractable = this.seasonObj.createComponent(Interactable.getTypeName()) as Interactable;
     this.seasonInteractable.targetingMode = 3;
     this.seasonInteractable.includeCollidersInPhysics = false;
+
+    // Minimal [Play] / [Pause] hands-free auto-sweep toggle on top-right beside the Solar Arc
+    this.sweepObj = global.scene.createSceneObject("AutoSweepToggle");
+    this.sweepObj.setParent(this.windowRoot);
+    this.sweepObj.getTransform().setLocalPosition(new vec3(wCm * 0.5 - 22.0, hCm * 0.5 - 12.0, 4.0));
+
+    const sweepCol = this.sweepObj.createComponent("Physics.ColliderComponent") as ColliderComponent;
+    const sweepShape = Shape.createBoxShape();
+    sweepShape.size = new vec3(32, 14, 10);
+    sweepCol.shape = sweepShape;
+    sweepCol.fitVisual = false;
+
+    this.createVisualBox(this.sweepObj, "SweepRailTop", new vec3(0, 6.2, -0.6), 28.0, 0.55, 1.0, this.sweepRailMat!);
+    this.createVisualBox(this.sweepObj, "SweepRailBottom", new vec3(0, -6.2, -0.6), 28.0, 0.55, 1.0, this.sweepRailMat!);
+    this.sweepLabel = this.createWorldLabel(
+      this.sweepObj,
+      "AutoSweepLabel",
+      new vec3(0, 0, 0.8),
+      "[Play]",
+      148,
+      new vec4(1.0, 0.96, 0.86, 1.0)
+    );
+
+    this.sweepInteractable = this.sweepObj.createComponent(Interactable.getTypeName()) as Interactable;
+    this.sweepInteractable.targetingMode = 3;
+    this.sweepInteractable.includeCollidersInPhysics = false;
   }
 
   private buildCalibratedRoomDesk(): void {
@@ -489,6 +510,36 @@ export class WindowAnchorController extends BaseScriptComponent {
         if (ev.interactable !== ev.target) return;
         this.toggleSeason();
       });
+    }
+    if (this.sweepInteractable) {
+      this.sweepInteractable.onTriggerEnd.add((ev) => {
+        if (ev.interactable !== ev.target) return;
+        for (const cb of this.sweepToggleListeners) {
+          cb();
+        }
+      });
+    }
+  }
+
+  public onAutoSweepToggleRequested(cb: () => void): void {
+    this.sweepToggleListeners.push(cb);
+  }
+
+  public getSweepInteractable(): Interactable | null {
+    return this.sweepInteractable;
+  }
+
+  public updateAutoSweepVisual(playing: boolean): void {
+    if (this.sweepLabel) {
+      this.sweepLabel.text = playing ? "[Pause]" : "[Play]";
+      this.sweepLabel.textFill.color = playing
+        ? new vec4(1.0, 0.84, 0.36, 1.0)
+        : new vec4(1.0, 0.97, 0.88, 1.0);
+    }
+    if (this.sweepRailMat) {
+      this.sweepRailMat.mainPass.baseColor = playing
+        ? new vec4(1.0, 0.80, 0.34, 0.96)
+        : new vec4(1.0, 0.94, 0.78, 0.58);
     }
   }
 
@@ -556,13 +607,13 @@ export class WindowAnchorController extends BaseScriptComponent {
       if (f === this.facing) {
         lbl.text = `[${f}]`;
         lbl.textFill.color = new vec4(1.0, 0.86, 0.36, 1.0);
-        lbl.size = 205;
-        lbl.backgroundSettings.fill.color = new vec4(0.16, 0.11, 0.05, 0.78);
+        lbl.size = 210;
+        lbl.outlineSettings.fill.color = new vec4(1.0, 0.80, 0.32, 0.42);
       } else {
         lbl.text = f;
-        lbl.textFill.color = new vec4(0.98, 0.96, 0.90, 0.90);
-        lbl.size = 155;
-        lbl.backgroundSettings.fill.color = new vec4(0.10, 0.08, 0.05, 0.56);
+        lbl.textFill.color = new vec4(1.0, 0.98, 0.92, 0.90);
+        lbl.size = 158;
+        lbl.outlineSettings.fill.color = new vec4(1.0, 0.94, 0.80, 0.25);
       }
     }
   }
@@ -572,14 +623,18 @@ export class WindowAnchorController extends BaseScriptComponent {
       this.seasonLabel.text = this.season === "summer" ? "Summer" : "Winter";
       this.seasonLabel.textFill.color =
         this.season === "summer"
-          ? new vec4(1.0, 0.90, 0.58, 1.0)
+          ? new vec4(1.0, 0.92, 0.62, 1.0)
           : new vec4(0.84, 0.94, 1.0, 1.0);
-    }
-    if (this.seasonMat) {
-      this.seasonMat.mainPass.baseColor =
+      this.seasonLabel.outlineSettings.fill.color =
         this.season === "summer"
-          ? new vec4(0.14, 0.10, 0.05, 0.78)
-          : new vec4(0.06, 0.11, 0.18, 0.78);
+          ? new vec4(1.0, 0.82, 0.40, 0.38)
+          : new vec4(0.70, 0.88, 1.0, 0.38);
+    }
+    if (this.seasonRailMat) {
+      this.seasonRailMat.mainPass.baseColor =
+        this.season === "summer"
+          ? new vec4(1.0, 0.86, 0.48, 0.88)
+          : new vec4(0.72, 0.89, 1.0, 0.88);
     }
   }
 

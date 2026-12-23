@@ -9,6 +9,7 @@ import { SunSpotBootScenario } from "./SunSpotBootScenario";
 import { SunSpotCompassRotationScenario } from "./SunSpotCompassRotationScenario";
 import { SunSpotScrubStressScenario } from "./SunSpotScrubStressScenario";
 import { SunSpotSurfaceTapStressScenario } from "./SunSpotSurfaceTapStressScenario";
+import { SunSpotSweepToggleScenario } from "./SunSpotSweepToggleScenario";
 
 @component
 export class LeafIndex extends BaseScriptComponent {
@@ -18,5 +19,6 @@ export class LeafIndex extends BaseScriptComponent {
     { id: "sunspot_scrub_stress_test", typename: SunSpotScrubStressScenario.getTypeName() },
     { id: "sunspot_surface_tap_stress_test", typename: SunSpotSurfaceTapStressScenario.getTypeName() },
     { id: "sunspot_compass_rotation_test", typename: SunSpotCompassRotationScenario.getTypeName() },
+    { id: "sunspot_autosweep_test", typename: SunSpotSweepToggleScenario.getTypeName() },
   ];
 }

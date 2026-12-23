@@ -31,6 +31,8 @@ export class TimeScrubController extends BaseScriptComponent {
   private targetHour = 15.5;
   private displayHour = 15.5;
   private wasInGoldenHour = false;
+  private autoSweepPlaying = false;
+  private readonly autoSweepHoursPerSec = 1.0; // 6:00 AM -> 6:00 PM in 12 seconds
 
   private handDragging = false;
   private lastHandX = 0;
@@ -50,11 +52,25 @@ export class TimeScrubController extends BaseScriptComponent {
       this.windowAnchor.onAnchorChanged(() => {
         this.applySolarFrame();
       });
+      this.windowAnchor.onAutoSweepToggleRequested(() => {
+        this.toggleAutoSweep();
+      });
+      this.windowAnchor.updateAutoSweepVisual(this.autoSweepPlaying);
       this.applySolarFrame();
     });
 
     this.createEvent("UpdateEvent").bind(() => {
       const dt = Math.min(getDeltaTime(), 0.05);
+
+      if (this.autoSweepPlaying) {
+        let next = this.targetHour + dt * this.autoSweepHoursPerSec;
+        if (next >= MAX_HOUR) {
+          next = MIN_HOUR + (next - MAX_HOUR);
+          this.wasInGoldenHour = false; // Allow golden-hour chime once per loop
+        }
+        this.setTargetHour(next, true, false);
+      }
+
       const damp = 1.0 - Math.exp(-dt * 12.0);
       const prev = this.displayHour;
       this.displayHour += (this.targetHour - this.displayHour) * damp;
@@ -76,6 +92,7 @@ export class TimeScrubController extends BaseScriptComponent {
 
     arcInteractable.onDragStart.add((ev) => {
       if (ev.interactable !== ev.target) return;
+      this.setAutoSweep(false);
       this.arcDragActive = true;
       this.lastArcDragX = ev.dragVector.x;
     });
@@ -84,7 +101,7 @@ export class TimeScrubController extends BaseScriptComponent {
       if (!this.arcDragActive || ev.interactable !== ev.target) return;
       const dxCm = ev.dragVector.x - this.lastArcDragX;
       this.lastArcDragX = ev.dragVector.x;
-      this.setTargetHour(this.targetHour + dxCm * 0.14, true);
+      this.setTargetHour(this.targetHour + dxCm * 0.14, true, true);
     });
 
     arcInteractable.onDragEnd.add(() => {
@@ -105,7 +122,8 @@ export class TimeScrubController extends BaseScriptComponent {
       const hovered =
         this.windowAnchor.getArcScrubInteractable()?.hoveringInteractor ||
         this.windowAnchor.getCompassInteractable()?.hoveringInteractor ||
-        this.windowAnchor.getSeasonInteractable()?.hoveringInteractor;
+        this.windowAnchor.getSeasonInteractable()?.hoveringInteractor ||
+        this.windowAnchor.getSweepInteractable()?.hoveringInteractor;
       if (!hovered && interMgr) {
         this.handDragging = true;
         this.lastHandX = rightHand.wrist.position.x;
@@ -126,7 +144,7 @@ export class TimeScrubController extends BaseScriptComponent {
       const dxCm = curX - this.lastHandX;
       this.lastHandX = curX;
       if (Math.abs(dxCm) > 0.15) {
-        this.setTargetHour(this.targetHour + dxCm * 0.20, true);
+        this.setTargetHour(this.targetHour + dxCm * 0.20, true, true);
       }
     });
   }
@@ -135,7 +153,29 @@ export class TimeScrubController extends BaseScriptComponent {
     this.changeListeners.push(cb);
   }
 
-  public setTargetHour(nextHour: number, playAudio: boolean = false): void {
+  public setAutoSweep(playing: boolean): void {
+    if (this.autoSweepPlaying === playing) return;
+    this.autoSweepPlaying = playing;
+    this.windowAnchor.updateAutoSweepVisual(playing);
+  }
+
+  public toggleAutoSweep(): boolean {
+    this.setAutoSweep(!this.autoSweepPlaying);
+    return this.autoSweepPlaying;
+  }
+
+  public isAutoSweepPlaying(): boolean {
+    return this.autoSweepPlaying;
+  }
+
+  public setTargetHour(
+    nextHour: number,
+    playAudio: boolean = false,
+    manualInput: boolean = false
+  ): void {
+    if (manualInput && this.autoSweepPlaying) {
+      this.setAutoSweep(false);
+    }
     this.targetHour = clamp(nextHour, MIN_HOUR, MAX_HOUR);
     const inGolden = this.targetHour >= 16.25;
     if (playAudio && inGolden && !this.wasInGoldenHour) {
@@ -144,15 +184,19 @@ export class TimeScrubController extends BaseScriptComponent {
     this.wasInGoldenHour = inGolden;
   }
 
-  public setHourImmediate(nextHour: number, playAudio: boolean = false): void {
-    this.setTargetHour(nextHour, playAudio);
+  public setHourImmediate(
+    nextHour: number,
+    playAudio: boolean = false,
+    manualInput: boolean = false
+  ): void {
+    this.setTargetHour(nextHour, playAudio, manualInput);
     this.displayHour = this.targetHour;
     this.applySolarFrame();
   }
 
   public scrubByNormalized(t: number): void {
     const clampedT = clamp(t, 0, 1);
-    this.setHourImmediate(MIN_HOUR + clampedT * (MAX_HOUR - MIN_HOUR), true);
+    this.setHourImmediate(MIN_HOUR + clampedT * (MAX_HOUR - MIN_HOUR), true, true);
   }
 
   public getTargetHour(): number {

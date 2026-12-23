@@ -233,30 +233,28 @@ export class SurfaceVerdictController extends BaseScriptComponent {
 
     const labelObj = global.scene.createSceneObject("VerdictBadge");
     labelObj.setParent(ringObj);
-    labelObj.getTransform().setLocalPosition(new vec3(0, 12.0, 0));
+    labelObj.getTransform().setLocalPosition(new vec3(0, 12.5, 0));
     const labelText = labelObj.createComponent("Component.Text") as Text;
     labelText.text = exposure.badgeText;
-    labelText.size = 126;
+    labelText.size = 134;
     labelText.horizontalAlignment = HorizontalAlignment.Center;
     labelText.verticalAlignment = VerticalAlignment.Center;
     labelText.horizontalOverflow = HorizontalOverflow.Overflow;
     labelText.verticalOverflow = VerticalOverflow.Overflow;
     labelText.textFill.color = new vec4(
-      Math.min(1.0, rc.r * 0.25 + 0.75),
-      Math.min(1.0, rc.g * 0.25 + 0.75),
-      Math.min(1.0, rc.b * 0.25 + 0.75),
+      Math.min(1.0, rc.r * 0.22 + 0.78),
+      Math.min(1.0, rc.g * 0.22 + 0.78),
+      Math.min(1.0, rc.b * 0.22 + 0.78),
       1.0
     );
+    // Additive-safe text treatment: zero dark background box, crisp glow + subtle edge shadow
+    labelText.backgroundSettings.enabled = false;
     labelText.outlineSettings.enabled = true;
-    labelText.outlineSettings.size = 0.10;
-    labelText.outlineSettings.fill.color = new vec4(0.06, 0.04, 0.02, 0.92);
-    labelText.backgroundSettings.enabled = true;
-    labelText.backgroundSettings.cornerRadius = 0.30;
-    labelText.backgroundSettings.fill.color = new vec4(0.11, 0.08, 0.05, 0.72);
-    labelText.backgroundSettings.margins.left = 0.32;
-    labelText.backgroundSettings.margins.right = 0.32;
-    labelText.backgroundSettings.margins.top = 0.14;
-    labelText.backgroundSettings.margins.bottom = 0.14;
+    labelText.outlineSettings.size = 0.05;
+    labelText.outlineSettings.fill.color = new vec4(rc.r, rc.g, rc.b, 0.34);
+    labelText.dropshadowSettings.enabled = true;
+    labelText.dropshadowSettings.offset = new vec2(0.035, -0.035);
+    labelText.dropshadowSettings.fill.color = new vec4(0.16, 0.10, 0.05, 0.44);
 
     this.activeRings.push({
       obj: ringObj,
@@ -282,11 +280,12 @@ export class SurfaceVerdictController extends BaseScriptComponent {
       ring.ringMat.mainPass.baseColor = new vec4(rc.r, rc.g, rc.b, 0.96);
       ring.labelText.text = ring.exposure.badgeText;
       ring.labelText.textFill.color = new vec4(
-        Math.min(1.0, rc.r * 0.4 + 0.6),
-        Math.min(1.0, rc.g * 0.4 + 0.6),
-        Math.min(1.0, rc.b * 0.4 + 0.6),
+        Math.min(1.0, rc.r * 0.22 + 0.78),
+        Math.min(1.0, rc.g * 0.22 + 0.78),
+        Math.min(1.0, rc.b * 0.22 + 0.78),
         1.0
       );
+      ring.labelText.outlineSettings.fill.color = new vec4(rc.r, rc.g, rc.b, 0.34);
     }
   }
 
@@ -324,19 +323,19 @@ export class SurfaceVerdictController extends BaseScriptComponent {
         ring.ringMat.mainPass.baseColor = new vec4(rc.r, rc.g, rc.b, ring.fadeAlpha);
         const col = ring.labelText.textFill.color;
         ring.labelText.textFill.color = new vec4(col.r, col.g, col.b, ring.fadeAlpha);
-        const bgCol = ring.labelText.backgroundSettings.fill.color;
-        ring.labelText.backgroundSettings.fill.color = new vec4(
-          bgCol.r,
-          bgCol.g,
-          bgCol.b,
-          ring.fadeAlpha * 0.72
-        );
         const outCol = ring.labelText.outlineSettings.fill.color;
         ring.labelText.outlineSettings.fill.color = new vec4(
           outCol.r,
           outCol.g,
           outCol.b,
-          ring.fadeAlpha * 0.92
+          ring.fadeAlpha * 0.34
+        );
+        const shCol = ring.labelText.dropshadowSettings.fill.color;
+        ring.labelText.dropshadowSettings.fill.color = new vec4(
+          shCol.r,
+          shCol.g,
+          shCol.b,
+          ring.fadeAlpha * 0.44
         );
       }
     }
